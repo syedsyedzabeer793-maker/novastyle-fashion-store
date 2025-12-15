@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Order Successful - NovaStyle</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="container" style="padding:30px 16px;">
+    <div class="card" style="max-width:480px;margin:0 auto;">
+      <div class="card-body">
+        <h2>Payment / Order Successful</h2>
+        <p class="muted">This is a static demo. In a real site, this page appears after your payment gateway confirms success.</p>
+        <p class="muted">Your cart has been cleared.</p>
+        <a href="index.html" class="btn primary">Back to Store</a>
+      </div>
+    </div>
+  </main>
+  <script>
+    localStorage.removeItem("novastyle_cart_v1");
+  </script>
+</body>
+</html>

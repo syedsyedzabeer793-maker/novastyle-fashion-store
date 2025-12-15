@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Select Payment Method - NovaStyle</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .payment-container {
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    .payment-card {
+      border: 1px solid var(--border);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .payment-card h2 {
+      font-size: 22px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .payment-form .form-group {
+      margin-bottom: 20px;
+    }
+    .payment-form label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .payment-form label:hover {
+      background: rgba(255,255,255,.04);
+    }
+    .payment-form input[type="radio"] {
+      display: none; /* Hide the actual radio button */
+    }
+    .payment-form input[type="radio"]:checked + label {
+      background: rgba(124,92,255,.1);
+      border-color: rgba(124,92,255,.5);
+    }
+    .payment-form .method-icon {
+      font-size: 24px;
+      width: 30px;
+      text-align: center;
+    }
+    .payment-form .method-details {
+      flex-grow: 1;
+    }
+    .payment-form .method-name {
+      font-weight: 600;
+    }
+    .payment-form .method-desc {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .payment-form .btn-pay {
+      width: 100%;
+      padding: 16px;
+      font-size: 16px;
+      margin-top: 10px;
+    }
+    .processing-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,13,18,.8);
+      backdrop-filter: blur(5px);
+      display: none; /* Hidden by default */
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      flex-direction: column;
+      gap: 16px;
+      color: var(--text);
+    }
+    .spinner {
+      width: 50px;
+      height: 50px;
+      border: 4px solid var(--border);
+      border-top-color: var(--brand);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <main class="payment-container">
+    <div class="payment-card">
+      <h2>Select Payment Method</h2>
+      <form id="paymentForm" class="payment-form">
+        <div class="form-group">
+          <input type="radio" id="method-card" name="paymentMethod" value="card" checked />
+          <label for="method-card">
+            <span class="method-icon">💳</span>
+            <div class="method-details">
+              <div class="method-name">Credit / Debit Card</div>
+              <div class="method-desc">Visa, Mastercard, RuPay</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <input type="radio" id="method-upi" name="paymentMethod" value="upi" />
+          <label for="method-upi">
+            <span class="method-icon">📱</span>
+            <div class="method-details">
+              <div class="method-name">UPI</div>
+              <div class="method-desc">Google Pay, PhonePe, Paytm</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <input type="radio" id="method-nb" name="paymentMethod" value="netbanking" />
+          <label for="method-nb">
+            <span class="method-icon">🏦</span>
+            <div class="method-details">
+              <div class="method-name">Net Banking</div>
+              <div class="method-desc">Pay via your bank account</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <input type="radio" id="method-cod" name="paymentMethod" value="cod" />
+          <label for="method-cod">
+            <span class="method-icon">📦</span>
+            <div class="method-details">
+              <div class="method-name">Cash on Delivery</div>
+              <div class="method-desc">Pay when you receive the order</div>
+            </div>
+          </label>
+        </div>
+
+        <button type="submit" class="btn primary btn-pay">Pay Now</button>
+      </form>
+    </div>
+  </main>
+
+  <div id="processingOverlay" class="processing-overlay">
+    <div class="spinner"></div>
+    <p>Processing your payment...</p>
+  </div>
+
+  <script>
+    const form = document.getElementById('paymentForm');
+    const overlay = document.getElementById('processingOverlay');
+
+    form.addEventListener('submit', (e) => {
+      // 1. Prevent the form from actually submitting
+      e.preventDefault();
+
+      // 2. Show the processing spinner
+      overlay.style.display = 'flex';
+
+      // 3. Simulate a network delay (2 seconds)
+      setTimeout(() => {
+        // 4. Hide the spinner
+        overlay.style.display = 'none';
+
+        // 5. Randomly decide if payment succeeds or fails (80% success rate)
+        const isSuccess = Math.random() < 0.8;
+
+        if (isSuccess) {
+          // Redirect to the success page
+          window.location.href = 'success.html';
+        } else {
+          // Redirect to the cancellation page
+          window.location.href = 'cancel.html';
+        }
+      }, 2000); // 2000 milliseconds = 2 seconds
+    });
+  </script>
+</body>
+</html>
