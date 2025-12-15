@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>NovaStyle — Fashion Store</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="description" content="Complete AJIO-style fashion store with working categories, filters, login, cart and wishlist" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+
+  <!-- Your Header/Hero/Products code goes here... -->
+  <header class="header">
+    <div class="container row between">
+      <div class="logo">NovaStyle</div>
+      <div class="actions">
+        <!-- The button that opens login -->
+        <button id="loginBtn" class="btn">
+            <span id="loginBtnLabel">Login</span>
+        </button>
+        <button id="cartBtn" class="btn primary">🛒 <span id="cartCount">0</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="productGrid" class="grid container"></main>
+</head>
+<body>
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="container row between">
+      <div class="topbar-left">
+        <span class="pill">FREE SHIPPING over ₹999</span>
+        <span class="muted">Easy returns • Cash on delivery</span>
+      </div>
+      <div class="topbar-right">
+        <a href="#" class="toplink">Customer Care</a>
+        <a href="#" class="toplink">Track Order</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a class="logo" href="#" aria-label="Home">
+        <span class="logo-mark">N</span>
+        <span class="logo-text">NovaStyle</span>
+      </a>
+
+      <div class="search">
+        <input id="searchInput" type="search" placeholder="Search by brand, product, category…" aria-label="Search products" />
+        <button id="clearSearchBtn" class="iconbtn" title="Clear search" aria-label="Clear search">✕</button>
+      </div>
+
+      <nav class="actions" aria-label="User actions">
+        <button class="actionbtn" id="loginBtn" type="button">
+          <span id="loginBtnLabel">Login</span>
+        </button>
+
+        <button class="actionicon" id="wishlistBtn" type="button" aria-label="Open wishlist">
+          ♡ <span class="badge" id="wishlistCount">0</span>
+        </button>
+
+        <button class="actionicon primary" id="cartBtn" type="button" aria-label="Open cart">
+          🛒 <span class="badge" id="cartCount">0</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Category nav -->
+    <div class="nav">
+      <div class="container nav-inner" id="categoryNav" aria-label="Categories">
+        <!-- Categories will be inserted here by JS -->
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="container hero">
+      <div class="hero-main">
+        <div class="hero-copy">
+          <h1>Big Deals on Fashion</h1>
+          <p class="muted">Complete AJIO-style store with working categories, filters, login, cart and wishlist</p>
+          <div class="hero-ctas">
+            <button class="btn primary" id="shopNowBtn" type="button">Shop New Arrivals</button>
+            <button class="btn" id="viewOffersBtn" type="button">View Offers</button>
+          </div>
+          <div class="hero-tags">
+            <span class="tag">New</span>
+            <span class="tag">Best Sellers</span>
+            <span class="tag">Min 30% off</span>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-card">
+            <div class="hero-badge">Limited Time</div>
+            <div class="hero-title">Season Sale</div>
+            <div class="hero-sub">Extra 10% off on cart value ₹1999+</div>
+          </div>
+          <div class="hero-tilegrid">
+            <div class="tile">MEN</div>
+            <div class="tile">WOMEN</div>
+            <div class="tile">KIDS</div>
+            <div class="tile">FOOTWEAR</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filters + Sort -->
+    <section class="container toolbar">
+      <div class="toolbar-left">
+        <div class="field">
+          <label for="categorySelect" class="label">Category</label>
+          <select id="categorySelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="priceMax" class="label">Max Price (₹)</label>
+          <input id="priceMax" type="number" min="0" step="50" placeholder="e.g. 1999" />
+        </div>
+
+        <div class="field">
+          <label for="minDiscount" class="label">Min Discount</label>
+          <select id="minDiscount">
+            <option value="0">Any</option>
+            <option value="10">10%+</option>
+            <option value="20">20%+</option>
+            <option value="30">30%+</option>
+            <option value="40">40%+</option>
+            <option value="50">50%+</option>
+          </select>
+        </div>
+
+        <button id="resetFiltersBtn" class="btn small" type="button">Reset</button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="field">
+          <label for="sortSelect" class="label">Sort</label>
+          <select id="sortSelect">
+            <option value="featured">Featured</option>
+            <option value="priceLow">Price: Low to High</option>
+            <option value="priceHigh">Price: High to Low</option>
+            <option value="discountHigh">Discount: High to Low</option>
+            <option value="ratingHigh">Rating: High to Low</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results header -->
+    <section class="container resultsbar">
+      <div class="results-left">
+        <h2 id="resultsTitle">Products</h2>
+        <p class="muted" id="resultsMeta">Showing all items</p>
+      </div>
+      <div class="results-right">
+        <button id="openWishlistPanelBtn" class="btn small" type="button">View Wishlist</button>
+      </div>
+    </section>
+
+    <!-- Product grid -->
+    <section class="container">
+      <div class="grid" id="productGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <h3>No products found</h3>
+        <p class="muted">Try clearing filters or searching a different keyword.</p>
+        <button class="btn primary" id="emptyResetBtn" type="button">Clear Filters</button>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container footer-inner">
+        <div>
+          <div class="footer-title">NovaStyle</div>
+          <p class="muted">Complete static storefront demo</p>
+        </div>
+        <div class="footer-cols">
+          <div>
+            <div class="footer-head">Company</div>
+            <a href="#">About</a>
+            <a href="#">Careers</a>
+            <a href="#">Press</a>
+          </div>
+          <div>
+            <div class="footer-head">Help</div>
+            <a href="#">Returns</a>
+            <a href="#">Shipping</a>
+            <a href="#">Payments</a>
+          </div>
+          <div>
+            <div class="footer-head">Legal</div>
+            <a href="#">Privacy</a>
+            <a href="#">Terms</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Cart Drawer -->
+  <aside class="drawer" id="cartDrawer" aria-hidden="true" aria-label="Cart">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">Your Cart</div>
+        <div class="muted" id="cartSubtitle">0 items</div>
+      </div>
+      <button class="iconbtn" id="closeCartBtn" aria-label="Close cart">✕</button>
+    </div>
+
+    <div class="drawer-body" id="cartItems"></div>
+
+    <div class="drawer-foot">
+      <div class="line">
+        <span class="muted">Subtotal</span>
+        <strong id="cartSubtotal">₹0</strong>
+      </div>
+      <a href="success.html" class="btn primary full" id="checkoutBtn">Test Checkout</a>
+      <button class="btn full" id="clearCartBtn" type="button">Clear Cart</button>
+      <div class="fine muted">This is a static demo. To accept real payments you need a backend.</div>
+    </div>
+  </aside>
+
+  <!-- Wishlist Drawer -->
+  <aside class="drawer" id="wishlistDrawer" aria-hidden="true" aria-label="Wishlist">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title">Wishlist</div>
+        <div class="muted" id="wishlistSubtitle">0 items</div>
+      </div>
+      <button class="iconbtn" id="closeWishlistBtn" aria-label="Close wishlist">✕</button>
+    </div>
+
+    <div class="drawer-body" id="wishlistItems"></div>
+
+    <div class="drawer-foot">
+      <button class="btn full" id="clearWishlistBtn" type="button">Clear Wishlist</button>
+      <div class="fine muted">Wishlist is saved in your browser (localStorage).</div>
+    </div>
+  </aside>
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop" id="loginBackdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <div class="modal-head">
+        <div>
+          <div id="loginTitle" class="drawer-title">Login to NovaStyle</div>
+          <div class="muted" id="loginSubtitle">Use demo email and password</div>
+        </div>
+        <button class="iconbtn" id="closeLoginBtn" aria-label="Close login">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="field">
+          <label class="label" for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" placeholder="you@example.com" />
+        </div>
+        <div class="field">
+          <label class="label" for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" placeholder="••••••••" />
+        </div>
+        <div class="fine muted">Demo account: <strong>demo@user.com</strong> / <strong>demo123</strong></div>
+        <button class="btn primary full" id="loginSubmitBtn" type="button">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global backdrop for drawers -->
+  <div class="backdrop" id="backdrop" hidden></div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+
+<div id="loginBackdrop" class="modal-backdrop" hidden>
+    <div class="modal">
+      <div class="modal-head">
+        <strong id="loginSubtitle">Login</strong>
+        <button id="closeLoginBtn" class="iconbtn">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="email" id="loginEmail" placeholder="Email" class="field" style="width:100%; margin-bottom:10px; padding:10px;">
+        <input type="password" id="loginPassword" placeholder="Password" class="field" style="width:100%; margin-bottom:10px; padding:10px;">
+        <button id="loginSubmitBtn" class="btn primary full">Login / Sign Up</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <div id="backdrop" class="backdrop" hidden></div>
+
+  <!-- Link to your JS file -->
+  <script src="app.js"></script>
+</body>
+</html>
